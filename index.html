@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏮 独家御膳房</title>
+<style>
+/* ============================================================
+   全局样式
+   ============================================================ */
+:root {
+  --red: #C41E3A;
+  --red-light: #E85D75;
+  --gold: #D4A574;
+  --bg: #FFF8F0;
+  --card-bg: #FFFFFF;
+  --text-dark: #2C1810;
+  --text-gray: #8B7355;
+  --text-light: #BFBFBF;
+  --border: #F0E6DA;
+  --status-pending: #E6A23C;
+  --status-accepted: #409EFF;
+  --status-cooking: #E67E22;
+  --status-completed: #67C23A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ============================================================
+   Hero Banner
+   ============================================================ */
+.hero {
+  background: linear-gradient(135deg, #C41E3A 0%, #8B1A2B 50%, #5C101C 100%);
+  padding: 24px 20px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before, .hero::after {
+  content: '';
+  position: absolute;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+}
+.hero::before { width: 160px; height: 160px; top: -40%; right: -20%; }
+.hero::after { width: 120px; height: 120px; bottom: -30%; left: -15%; }
+.hero-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #FFD700;
+  letter-spacing: 4px;
+  position: relative;
+  z-index: 1;
+}
+.hero-subtitle {
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  margin-top: 4px;
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
+}
+.hero-deco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+  position: relative;
+  z-index: 1;
+}
+.deco-line {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,165,116,0.5), transparent);
+}
+.deco-diamond { color: rgba(212,165,116,0.7); font-size: 10px; }
+.hero-slogan {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  font-style: italic;
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   Tab 导航
+   ============================================================ */
+.tab-nav {
+  display: flex;
+  background: #FFF;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.tab-nav-item {
+  flex: 1;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 14px;
+  color: #8B7355;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s;
+  font-weight: 500;
+  user-select: none;
+}
+.tab-nav-item.active {
+  color: #C41E3A;
+  font-weight: 700;
+}
+.tab-nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 3px;
+  background: #C41E3A;
+  border-radius: 2px;
+}
+.tab-badge {
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  transform: translateX(30px);
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 10px;
+  background: #FF4757;
+  color: #FFF;
+  border-radius: 9px;
+  padding: 0 5px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   页面容器
+   ============================================================ */
+.page-content {
+  padding: 12px 14px 100px;
+}
+
+/* ============================================================
+   分类筛选栏
+   ============================================================ */
+.category-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.category-scroll::-webkit-scrollbar { display: none; }
+.cat-tag {
+  flex-shrink: 0;
+  padding: 7px 18px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: #FFF;
+  color: #8B7355;
+  border: 1px solid #F0E6DA;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s;
+  user-select: none;
+}
+.cat-tag.active {
+  background: #C41E3A;
+  color: #FFF;
+  border-color: #C41E3A;
+  font-weight: 600;
+}
+
+/* ============================================================
+   菜品网格
+   ============================================================ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 12px;
+}
+.section-header .s-icon { font-size: 18px; }
+.section-header .s-title { font-size: 18px; font-weight: 800; color: #2C1810; }
+.section-header .s-count { font-size: 11px; color: #BFBFBF; }
+.section-divider {
+  height: 3px;
+  width: 50px;
+  background: linear-gradient(90deg, #C41E3A, #D4A574);
+  border-radius: 2px;
+  margin-bottom: 12px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ============================================================
+   菜品卡片
+   ============================================================ */
+.menu-card {
+  background: #FFF;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(44,24,16,0.06);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.menu-card:active { transform: scale(0.97); }
+.card-img {
+  width: 100%;
+  height: 160px;
+  background: linear-gradient(135deg, #FFF8F0, #F0E6DA);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  position: relative;
+}
+.card-img .food-emoji { opacity: 0.8; }
+.card-body { padding: 12px 14px 16px; }
+.card-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2C1810;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.card-desc {
+  font-size: 11px;
+  color: #8B7355;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.spicy-stars { font-size: 13px; letter-spacing: 1px; }
+.time-tag {
+  font-size: 10px;
+  color: #8B7355;
+  background: #FFF8F0;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-price {
+  font-size: 14px;
+  color: #67C23A;
+  font-weight: 600;
+}
+.add-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #C41E3A, #E85D75);
+  color: #FFF;
+  font-size: 22px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(196,30,58,0.3);
+  transition: all 0.2s;
+  user-select: none;
+}
+.add-btn:active { transform: scale(0.85); opacity: 0.8; }
+
+/* ============================================================
+   购物车
+   ============================================================ */
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #FFF;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.cart-item-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: #FFF8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name { font-size: 15px; font-weight: 600; color: #2C1810; }
+.cart-item-price { font-size: 12px; color: #67C23A; margin-top: 2px; }
+.cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.qty-btn:active { transform: scale(0.9); }
+.qty-minus { background: #F0F0F0; color: #666; }
+.qty-plus { background: #C41E3A; color: #FFF; }
+.qty-num { font-size: 18px; font-weight: 700; min-width: 24px; text-align: center; }
+.cart-del { font-size: 18px; cursor: pointer; opacity: 0.4; padding: 6px; }
+.note-section {
+  background: #FFF;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.note-section label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2C1810;
+  margin-bottom: 8px;
+}
+.note-section textarea {
+  width: 100%;
+  height: 80px;
+  padding: 10px;
+  border: 1px solid #F0E6DA;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #FFF8F0;
+  resize: none;
+  font-family: inherit;
+}
+.note-section textarea:focus { outline: none; border-color: #D4A574; }
+
+.submit-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  background: #FFF;
+  box-shadow: 0 -3px 16px rgba(0,0,0,0.08);
+  z-index: 100;
+}
+.submit-info .s-label { font-size: 12px; color: #8B7355; }
+.submit-info .s-count { font-size: 20px; font-weight: 800; color: #C41E3A; }
+.submit-btn {
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #C41E3A, #E85D75);
+  color: #FFF;
+  border: none;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(196,30,58,0.35);
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.submit-btn:active { transform: scale(0.96); }
+.submit-btn:disabled { background: #CCC; box-shadow: none; cursor: not-allowed; }
+
+/* ============================================================
+   订单页
+   ============================================================ */
+.view-toggle {
+  display: flex;
+  background: #FFF;
+  border-radius: 24px;
+  padding: 3px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.view-toggle-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 22px;
+  cursor: pointer;
+  color: #8B7355;
+  transition: all 0.3s;
+  font-weight: 500;
+  user-select: none;
+}
+.view-toggle-item.active {
+  background: #C41E3A;
+  color: #FFF;
+  font-weight: 700;
+}
+.status-filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.status-filter::-webkit-scrollbar { display: none; }
+.status-chip {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: #FFF;
+  color: #8B7355;
+  border: 1px solid #F0E6DA;
+  cursor: pointer;
+  transition: all 0.3s;
+  white-space: nowrap;
+  user-select: none;
+}
+.status-chip.active { background: #C41E3A; color: #FFF; border-color: #C41E3A; }
+
+.order-card {
+  background: #FFF;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.order-user { font-size: 14px; font-weight: 600; color: #2C1810; }
+.order-time { font-size: 11px; color: #BFBFBF; }
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-pending { background: #FDF6EC; color: #E6A23C; }
+.badge-accepted { background: #ECF5FF; color: #409EFF; }
+.badge-cooking { background: #FEF0E6; color: #E67E22; }
+.badge-completed { background: #F0F9EB; color: #67C23A; }
+.badge-cancelled { background: #F5F5F5; color: #999; }
+
+.order-foods {
+  border-top: 1px solid #F0E6DA;
+  padding-top: 10px;
+}
+.order-food-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.order-food-emoji { font-size: 20px; width: 36px; text-align: center; }
+.order-food-name { flex: 1; font-size: 14px; color: #2C1810; font-weight: 500; }
+.order-food-qty { font-size: 14px; color: #8B7355; font-weight: 600; }
+.order-note {
+  margin-top: 10px;
+  padding: 10px;
+  background: #FFF8F0;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #8B7355;
+}
+.order-chef-note {
+  margin-top: 8px;
+  padding: 10px;
+  background: #F0F9EB;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #67C23A;
+  border-left: 3px solid #67C23A;
+}
+.order-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #F0E6DA;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.action-btn {
+  padding: 8px 20px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.action-btn:active { transform: scale(0.95); }
+.btn-accept { background: #ECF5FF; color: #409EFF; }
+.btn-cooking { background: #FEF0E6; color: #E67E22; }
+.btn-complete { background: linear-gradient(135deg, #67C23A, #85CE61); color: #FFF; }
+
+/* ============================================================
+   空状态
+   ============================================================ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 0;
+}
+.empty-icon { font-size: 64px; margin-bottom: 12px; opacity: 0.7; }
+.empty-text { font-size: 15px; color: #8B7355; }
+.empty-sub { font-size: 12px; color: #BFBFBF; margin-top: 4px; }
+
+/* ============================================================
+   弹窗
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 85%;
+  max-width: 360px;
+  background: #FFF;
+  border-radius: 16px;
+  padding: 32px 28px;
+  text-align: center;
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+.modal-icon { font-size: 56px; margin-bottom: 10px; }
+.modal-title { font-size: 22px; font-weight: 800; color: #C41E3A; margin-bottom: 4px; }
+.modal-msg { font-size: 14px; color: #2C1810; }
+.modal-sub { font-size: 12px; color: #8B7355; margin-top: 2px; }
+.modal-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D4A574, transparent);
+  margin: 16px 0;
+}
+.modal-id { font-size: 10px; color: #BFBFBF; margin-bottom: 16px; word-break: break-all; }
+.modal-btns { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.modal-btn.primary { background: linear-gradient(135deg, #C41E3A, #E85D75); color: #FFF; }
+.modal-btn.secondary { background: #FFF8F0; color: #8B7355; border: 1px solid #F0E6DA; }
+
+/* ============================================================
+   浮动购物车按钮
+   ============================================================ */
+.float-cart {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #C41E3A, #E85D75);
+  border-radius: 28px;
+  color: #FFF;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 150;
+  box-shadow: 0 8px 28px rgba(196,30,58,0.45);
+  transition: all 0.3s;
+  animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.float-cart-badge {
+  min-width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  background: #FF4757;
+  border-radius: 11px;
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+/* ============================================================
+   加载 / Toast
+   ============================================================ */
+.loading {
+  text-align: center;
+  padding: 40px 0;
+  color: #8B7355;
+  font-size: 13px;
+}
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #F0E6DA;
+  border-top-color: #C41E3A;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.75);
+  color: #FFF;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 9999;
+  animation: toastIn 0.3s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ============================================================
+   用户名和配置
+   ============================================================ */
+.user-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+  background: #FFF;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.user-bar label { font-size: 12px; color: #8B7355; white-space: nowrap; font-weight: 600; }
+.user-bar input {
+  flex: 1;
+  border: none;
+  background: #FFF8F0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #2C1810;
+}
+.user-bar input:focus { outline: none; }
+
+/* 配置提示 */
+.config-hint {
+  background: #FFF3CD;
+  border: 1px solid #FFC107;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 8px 14px;
+  font-size: 12px;
+  color: #856404;
+  line-height: 1.6;
+}
+.config-hint code {
+  background: rgba(0,0,0,0.06);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<!-- Hero Banner -->
+<div class="hero">
+  <div class="hero-title">🏮 独家御膳房 🏮</div>
+  <div class="hero-subtitle">专属定制 · 只为你烹饪</div>
+  <div class="hero-deco">
+    <span class="deco-line"></span>
+    <span class="deco-diamond">◆</span>
+    <span class="deco-line"></span>
+  </div>
+  <div class="hero-slogan">每一道菜，都是独一无二的爱意</div>
+</div>
+
+<!-- Tab 导航 -->
+<div class="tab-nav">
+  <div class="tab-nav-item active" data-tab="menu" onclick="switchTab('menu')">
+    🏮 御膳房
+  </div>
+  <div class="tab-nav-item" data-tab="cart" onclick="switchTab('cart')" id="cartTab">
+    🛒 购物车
+    <span class="tab-badge" id="cartBadge" style="display:none">0</span>
+  </div>
+  <div class="tab-nav-item" data-tab="orders" onclick="switchTab('orders')">
+    📋 订单
+  </div>
+</div>
+
+<!-- ============================================================
+     菜单页
+     ============================================================ -->
+<div class="page-content" id="page-menu">
+  <div class="user-bar" style="margin-bottom:0">
+    <label>👤 我是：</label>
+    <input type="text" id="userName" placeholder="输入你的名字" value="小主" onchange="saveUserName()">
+  </div>
+  <div class="category-scroll" id="categoryBar"></div>
+  <div id="menuContent">
+    <div class="loading"><div class="spinner"></div>御厨正在准备菜单...</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     购物车页
+     ============================================================ -->
+<div class="page-content" id="page-cart" style="display:none">
+  <div id="cartContent"></div>
+  <div class="note-section">
+    <label>📝 备注（选填）</label>
+    <textarea id="orderNote" placeholder="有什么特殊要求？比如：少放辣、不要香菜..."></textarea>
+  </div>
+</div>
+
+<!-- ============================================================
+     订单页
+     ============================================================ -->
+<div class="page-content" id="page-orders" style="display:none">
+  <div class="view-toggle">
+    <div class="view-toggle-item active" data-view="my" onclick="switchOrderView('my')">
+      👩‍🍳 我下的单
+    </div>
+    <div class="view-toggle-item" data-view="chef" onclick="switchOrderView('chef')">
+      👨‍🍳 收到的单
+    </div>
+  </div>
+  <div class="status-filter" id="statusFilter"></div>
+  <div id="ordersContent">
+    <div class="loading"><div class="spinner"></div>加载订单中...</div>
+  </div>
+</div>
+
+<!-- 浮动购物车按钮 -->
+<div class="float-cart" id="floatCart" style="display:none" onclick="switchTab('cart')">
+  🛒 查看购物车
+  <span class="float-cart-badge" id="floatBadge">0</span>
+</div>
+
+<!-- 成功弹窗 -->
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <div class="modal-title">下单成功！</div>
+    <div class="modal-msg">您的御厨已收到订单</div>
+    <div class="modal-sub">正在为您精心准备美食～</div>
+    <div class="modal-divider"></div>
+    <div class="modal-id" id="modalOrderId"></div>
+    <div class="modal-btns">
+      <button class="modal-btn secondary" onclick="closeSuccess()">继续点菜</button>
+      <button class="modal-btn primary" onclick="closeSuccess();switchTab('orders')">查看订单</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  🔧 配置：你的 Supabase 信息
+// ============================================================
+const SUPABASE_URL = 'https://xallfkuqbwhcgrflcosm.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhbGxma3VxYndoY2dyZmxjb3NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MjIzODgsImV4cCI6MjA5NjM5ODM4OH0.fTB1tqe3H5QadfDgA65EqbzdcuzAt9iPNQh882W7tL4';
+
+// ============================================================
+//  封装 REST API 请求（不依赖外部 SDK）
+// ============================================================
+async function supabaseGet(table, query = '') {
+  const url = `${SUPABASE_URL}/rest/v1/${table}?${query}`;
+  const resp = await fetch(url, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json'
+    }
+  });
+  if (!resp.ok) {
+    const err = await resp.text();
+    throw new Error(`[${resp.status}] ${err}`);
+  }
+  return resp.json();
+}
+
+async function supabasePost(table, body) {
+  const url = `${SUPABASE_URL}/rest/v1/${table}`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) {
+    const err = await resp.text();
+    throw new Error(`[${resp.status}] ${err}`);
+  }
+  return resp.json();
+}
+
+async function supabaseUpdate(table, id, body) {
+  const url = `${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`;
+  const resp = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) {
+    const err = await resp.text();
+    throw new Error(`[${resp.status}] ${err}`);
+  }
+  return resp.json();
+}
+
+// ============================================================
+//  全局状态
+// ============================================================
+let currentTab = 'menu';
+let currentCategory = '全部';
+let orderView = 'my';
+let currentStatus = 'all';
+let menuData = { grouped: [], categories: [] };
+let cart = [];
+let orders = [];
+let refreshTimer = null;
+
+// ============================================================
+//  工具函数
+// ============================================================
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+
+function formatTime(dt) {
+  if (!dt) return '';
+  const d = new Date(dt);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function getRelativeTime(dt) {
+  if (!dt) return '';
+  const diff = Date.now() - new Date(dt).getTime();
+  const min = 60*1000, hour = 60*min, day = 24*hour;
+  if (diff < min) return '刚刚';
+  if (diff < hour) return Math.floor(diff/min) + '分钟前';
+  if (diff < day) return Math.floor(diff/hour) + '小时前';
+  return formatTime(dt);
+}
+
+function getStatusInfo(s) {
+  const map = {
+    pending: { label: '⏳ 待接单', cls: 'badge-pending' },
+    accepted: { label: '✅ 已接单', cls: 'badge-accepted' },
+    cooking: { label: '🔥 烹饪中', cls: 'badge-cooking' },
+    completed: { label: '🎉 已完成', cls: 'badge-completed' },
+    cancelled: { label: '已取消', cls: 'badge-cancelled' }
+  };
+  return map[s] || { label: s, cls: '' };
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ============================================================
+//  Tab 切换
+// ============================================================
+function switchTab(tab) {
+  currentTab = tab;
+  $$('.tab-nav-item').forEach(el => el.classList.remove('active'));
+  $(`.tab-nav-item[data-tab="${tab}"]`).classList.add('active');
+  $('#page-menu').style.display = tab === 'menu' ? '' : 'none';
+  $('#page-cart').style.display = tab === 'cart' ? '' : 'none';
+  $('#page-orders').style.display = tab === 'orders' ? '' : 'none';
+
+  if (tab === 'menu') loadMenu();
+  if (tab === 'cart') renderCart();
+  if (tab === 'orders') loadOrders();
+  updateFloatCart();
+}
+
+// ============================================================
+//  用户名
+// ============================================================
+function getUserName() {
+  return localStorage.getItem('yushanfang_user') || '小主';
+}
+function saveUserName() {
+  const name = $('#userName').value.trim() || '小主';
+  localStorage.setItem('yushanfang_user', name);
+}
+
+// ============================================================
+//  菜单
+// ============================================================
+async function loadMenu() {
+  const content = $('#menuContent');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div>御厨正在准备菜单...</div>';
+
+  try {
+    const data = await supabaseGet('menu_items', 'select=*&is_available=eq.true&order=sort_order.desc');
+
+    // 按分类分组
+    const menuMap = {};
+    const categoryOrder = ['荤菜', '素菜', '汤品', '甜品', '主食'];
+
+    (data || []).forEach(item => {
+      if (!menuMap[item.category]) menuMap[item.category] = [];
+      menuMap[item.category].push(item);
+    });
+
+    const grouped = [];
+    const categories = [];
+    categoryOrder.forEach(cat => {
+      if (menuMap[cat]) {
+        grouped.push({ category: cat, items: menuMap[cat] });
+        categories.push(cat);
+      }
+    });
+
+    menuData = { list: data || [], grouped, categories };
+    renderCategoryBar();
+    renderMenu();
+  } catch (err) {
+    console.error('加载菜单失败:', err);
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-text">菜单加载失败</div><div class="empty-sub">请检查 Supabase 配置</div></div>';
+  }
+}
+
+function renderCategoryBar() {
+  const cats = ['全部', ...menuData.categories];
+  $('#categoryBar').innerHTML = cats.map(c =>
+    `<div class="cat-tag${c === currentCategory ? ' active' : ''}" onclick="filterCategory('${c}')">${c === '全部' ? '📋 全部' : c}</div>`
+  ).join('');
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  renderCategoryBar();
+  renderMenu();
+}
+
+function renderMenu() {
+  const content = $('#menuContent');
+  let groups = menuData.grouped;
+  if (currentCategory !== '全部') {
+    groups = groups.filter(g => g.category === currentCategory);
+  }
+
+  if (groups.length === 0) {
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-text">暂无菜品</div></div>';
+    return;
+  }
+
+  content.innerHTML = groups.map(g => `
+    <div class="section-header">
+      <span class="s-icon">${getCatEmoji(g.category)}</span>
+      <span class="s-title">${g.category}</span>
+      <span class="s-count">${g.items.length}道</span>
+    </div>
+    <div class="section-divider"></div>
+    <div class="menu-grid">
+      ${g.items.map(item => `
+        <div class="menu-card">
+          <div class="card-img">
+            <span class="food-emoji">${item.emoji || '🍽️'}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-name">${item.name}</div>
+            <div class="card-desc">${item.description || ''}</div>
+            <div class="card-tags">
+              ${item.spicy > 0 ? `<span class="spicy-stars">${'🌶️'.repeat(item.spicy)}</span>` : ''}
+              ${item.cook_time ? `<span class="time-tag">⏱ ${item.cook_time}</span>` : ''}
+            </div>
+            <div class="card-footer">
+              <span class="card-price">免费 💝</span>
+              <div class="add-btn" onclick="addToCart(${item.id}, '${item.name.replace(/'/g, "\\'")}', '${item.emoji || '🍽️'}')">＋</div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function getCatEmoji(cat) {
+  const map = { '荤菜': '🥩', '素菜': '🥬', '汤品': '🍲', '甜品': '🍰', '主食': '🍚' };
+  return map[cat] || '🍽️';
+}
+
+// ============================================================
+//  购物车
+// ============================================================
+function loadCart() {
+  try { cart = JSON.parse(localStorage.getItem('yushanfang_cart') || '[]'); }
+  catch(e) { cart = []; }
+}
+function saveCart() {
+  localStorage.setItem('yushanfang_cart', JSON.stringify(cart));
+  updateFloatCart();
+  updateCartBadge();
+}
+
+function addToCart(id, name, emoji) {
+  loadCart();
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx >= 0) {
+    cart[idx].qty += 1;
+  } else {
+    cart.push({ id, name, emoji: emoji || '🍽️', qty: 1 });
+  }
+  saveCart();
+  showToast(`已添加「${name}」`);
+}
+
+function changeQty(id, delta) {
+  loadCart();
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) {
+    if (confirm(`确认移除「${cart[idx].name}」？`)) {
+      cart.splice(idx, 1);
+    } else {
+      cart[idx].qty = 1;
+    }
+  }
+  saveCart();
+  renderCart();
+}
+
+function removeItem(id) {
+  loadCart();
+  const item = cart.find(i => i.id === id);
+  if (item && confirm(`确认移除「${item.name}」？`)) {
+    cart = cart.filter(i => i.id !== id);
+    saveCart();
+    renderCart();
+  }
+}
+
+function clearCart() {
+  if (cart.length === 0) return;
+  if (confirm('确定清空购物车吗？')) {
+    cart = [];
+    saveCart();
+    renderCart();
+    showToast('购物车已清空');
+  }
+}
+
+function renderCart() {
+  loadCart();
+  const content = $('#cartContent');
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+
+  if (cart.length === 0) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <div class="empty-text">购物车还是空的呢～</div>
+        <div class="empty-sub">去御膳房选几道菜吧</div>
+        <button class="modal-btn primary" style="margin-top:16px" onclick="switchTab('menu')">去选菜 👩‍🍳</button>
+      </div>`;
+    const bar = document.getElementById('submitBar');
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+
+  content.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-weight:700;color:#2C1810">共 ${total} 件</span>
+      <span style="font-size:12px;color:#999;cursor:pointer" onclick="clearCart()">🗑️ 清空</span>
+    </div>
+    ${cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img"><span style="font-size:28px">${item.emoji || '🍽️'}</span></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">免费 💝</div>
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn qty-minus" onclick="changeQty(${item.id}, -1)">－</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn qty-plus" onclick="changeQty(${item.id}, 1)">＋</button>
+        </div>
+        <span class="cart-del" onclick="removeItem(${item.id})">🗑️</span>
+      </div>
+    `).join('')}
+  `;
+
+  // 底部提交栏
+  let bar = document.getElementById('submitBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'submitBar';
+    bar.className = 'submit-bar';
+    bar.innerHTML = `
+      <div class="submit-info">
+        <div class="s-label">合计</div>
+        <div class="s-count" id="submitCount">0 道菜</div>
+      </div>
+      <button class="submit-btn" id="submitBtn" onclick="submitOrder()">💌 提交订单</button>
+    `;
+    $('#page-cart').appendChild(bar);
+  }
+  bar.style.display = 'flex';
+  document.getElementById('submitCount').textContent = total + ' 道菜';
+}
+
+async function submitOrder() {
+  loadCart();
+  if (cart.length === 0) { showToast('购物车是空的～'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '提交中...';
+
+  const userName = getUserName();
+  const note = $('#orderNote').value.trim();
+
+  try {
+    const data = await supabasePost('orders', {
+      user_name: userName,
+      items: cart,
+      note: note,
+      status: 'pending'
+    });
+
+    if (data && data[0]) {
+      $('#modalOrderId').textContent = '订单号：' + data[0].id;
+      $('#successModal').style.display = 'flex';
+      cart = [];
+      saveCart();
+      $('#orderNote').value = '';
+      renderCart();
+    }
+  } catch (err) {
+    console.error('下单失败:', err);
+    showToast('下单失败：' + (err.message || '网络错误'));
+  }
+
+  btn.disabled = false;
+  btn.textContent = '💌 提交订单';
+}
+
+function closeSuccess() {
+  $('#successModal').style.display = 'none';
+}
+
+// ============================================================
+//  订单
+// ============================================================
+function switchOrderView(view) {
+  orderView = view;
+  $$('.view-toggle-item').forEach(el => el.classList.remove('active'));
+  $(`.view-toggle-item[data-view="${view}"]`).classList.add('active');
+  currentStatus = 'all';
+  renderStatusFilter();
+  loadOrders();
+}
+
+function switchOrderStatus(status) {
+  currentStatus = status;
+  renderStatusFilter();
+  renderOrders();
+}
+
+function renderStatusFilter() {
+  const statuses = [
+    { key: 'all', label: '全部' },
+    { key: 'pending', label: '待接单' },
+    { key: 'accepted', label: '已接单' },
+    { key: 'cooking', label: '烹饪中' },
+    { key: 'completed', label: '已完成' }
+  ];
+  $('#statusFilter').innerHTML = statuses.map(s =>
+    `<div class="status-chip${currentStatus === s.key ? ' active' : ''}" onclick="switchOrderStatus('${s.key}')">${s.label}</div>`
+  ).join('');
+}
+
+async function loadOrders() {
+  const content = $('#ordersContent');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div>加载订单中...</div>';
+
+  try {
+    let queryStr = 'select=*&order=created_at.desc&limit=50';
+    if (orderView === 'my') {
+      queryStr += `&user_name=eq.${encodeURIComponent(getUserName())}`;
+    }
+    const data = await supabaseGet('orders', queryStr);
+
+    orders = data || [];
+    renderOrders();
+  } catch (err) {
+    console.error('加载订单失败:', err);
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">加载失败</div><div class="empty-sub">请检查 Supabase 配置</div></div>';
+  }
+}
+
+function renderOrders() {
+  const content = $('#ordersContent');
+  let list = orders;
+  if (currentStatus !== 'all') {
+    list = list.filter(o => o.status === currentStatus);
+  }
+
+  if (list.length === 0) {
+    const icon = orderView === 'my' ? '📋' : '👨‍🍳';
+    const text = orderView === 'my' ? '还没有下过单哦～' : '还没有收到订单哦～';
+    const sub = orderView === 'my' ? '去御膳房选几道菜吧' : '等待小主下单中...';
+    content.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon}</div><div class="empty-text">${text}</div><div class="empty-sub">${sub}</div></div>`;
+    return;
+  }
+
+  content.innerHTML = list.map(order => {
+    const st = getStatusInfo(order.status);
+    return `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <span class="order-user">${order.user_name || '小主'}</span>
+          <span class="order-time" style="margin-left:8px">${getRelativeTime(order.created_at)}</span>
+        </div>
+        <span class="status-badge ${st.cls}">${st.label}</span>
+      </div>
+      <div class="order-foods">
+        ${(order.items || []).map(f => `
+          <div class="order-food-item">
+            <span class="order-food-emoji">${f.emoji || '🍽️'}</span>
+            <span class="order-food-name">${f.name}</span>
+            <span class="order-food-qty">× ${f.qty}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${order.note ? `<div class="order-note">📝 ${order.note}</div>` : ''}
+      ${order.chef_note ? `<div class="order-chef-note">👨‍🍳 ${order.chef_note}</div>` : ''}
+      ${orderView === 'chef' && ['pending', 'accepted', 'cooking'].includes(order.status) ? `
+        <div class="order-actions">
+          ${order.status === 'pending' ? `<button class="action-btn btn-accept" onclick="updateOrder(${order.id},'accepted')">✅ 接单</button>` : ''}
+          ${order.status === 'accepted' ? `<button class="action-btn btn-cooking" onclick="updateOrder(${order.id},'cooking')">🔥 开始烹饪</button>` : ''}
+          ${order.status === 'cooking' ? `<button class="action-btn btn-complete" onclick="updateOrder(${order.id},'completed')">🎉 完成订单</button>` : ''}
+        </div>
+      ` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function updateOrder(orderId, status) {
+  try {
+    await supabaseUpdate('orders', orderId, {
+      status,
+      updated_at: new Date().toISOString()
+    });
+    showToast(getStatusInfo(status).label + ' 成功！');
+    loadOrders();
+  } catch (err) {
+    console.error('更新失败:', err);
+    showToast('操作失败');
+  }
+}
+
+// ============================================================
+//  浮动购物车
+// ============================================================
+function updateFloatCart() {
+  loadCart();
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const float = $('#floatCart');
+  if (count > 0 && currentTab === 'menu') {
+    float.style.display = 'flex';
+    $('#floatBadge').textContent = count;
+  } else {
+    float.style.display = 'none';
+  }
+}
+
+function updateCartBadge() {
+  loadCart();
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = $('#cartBadge');
+  if (count > 0) {
+    badge.style.display = '';
+    badge.textContent = count;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ============================================================
+//  初始化
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const savedName = getUserName();
+  const nameInput = $('#userName');
+  if (nameInput) nameInput.value = savedName;
+
+  loadMenu();
+  loadCart();
+  updateCartBadge();
+  renderStatusFilter();
+
+  // 订单页自动刷新
+  refreshTimer = setInterval(() => {
+    if (currentTab === 'orders') loadOrders();
+  }, 5000);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+  } else {
+    if (!refreshTimer) {
+      refreshTimer = setInterval(() => { if (currentTab === 'orders') loadOrders(); }, 5000);
+    }
+    if (currentTab === 'orders') loadOrders();
+  }
+});
+</script>
+
+</body>
+</html>
